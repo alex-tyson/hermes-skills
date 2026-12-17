@@ -1,7 +1,7 @@
 ---
 name: deductible-categorizer
 description: Categorize yearly expenses from last year's deductions
-version: 1.16.0
+version: 1.17.0
 platforms: [macos, linux]
 metadata:
   hermes:
@@ -23,7 +23,7 @@ Turn raw bank, card and PayPal exports into sheets that match last year's deduct
 
 **Phase 1 — categorize.** You send the workbook path + tax year (`Run mode`). You confirm the column mapping once; then you get `<name> - Phase 1 - categorized.xlsx`: one sheet per source, sorted, formatted like last year's sheet, with suggested Category, REVIEW notes, and dropdowns.
 
-**Phase 2 — finalize.** You edit that file: fix categories, delete non-deductible rows, then return it. The agent reports what you pruned (and files it as learned rules, except meals vetoes), reorders columns, collates everything into `2026 DEDUCTIBLES DETAILS`, scans it for duplicates (flags, never auto-deletes), and computes `2026 DEDUCTIBLES SUMMARY` totals. Output: `<name> - Phase 2 - reviewed.xlsx`.
+**Phase 2 — finalize.** You edit that file: fix categories, delete non-deductible rows, then return it. The agent reports what you pruned (and files it as learned rules, except meals vetoes), reorders columns, collates everything into `<tax year> DEDUCTIBLES DETAILS`, scans it for duplicates (flags, never auto-deletes), and computes `<tax year> DEDUCTIBLES SUMMARY` totals. Output: `<name> - Phase 2 - reviewed.xlsx`.
 
 **User guide.** When the user asks how the workflow works or wants a how-to to share, start from `templates/user_howto.html` — a finished layman's guide (self-contained HTML using the app theme vars). Copy it beside the workbook as `HOW-TO - Deductible Categorizer.html`, open it in the preview pane, and update year examples if they drift.
 
@@ -72,7 +72,7 @@ Track these steps with `todo`.
 - Find the real header row of each sheet. Exports may have account details or blank lines above it — or the header may sit mid-sheet or at the very bottom (pasted-without-header exports), or be absent.
 - Never trust `max_row` for transaction counts: a constant column (e.g. a pasted source tag) can be filled down thousands of blank rows. Count real transactions as rows whose date cell is an actual date, and take headers by matching header-like text wherever it sits.
 - Deductibles sheets open with a **summary block**: one row per category with no date, then a blank dark divider row. Transactions start below the divider. Take the allowed category list from this block in the target sheet, and exclude the block from the history.
-- **Standing categories**, always part of the allowed list even before the target sheet's block lists them: `Travel – Lodging` (hotels and Airbnbs for overnight work trips away from home; lodging is often mixed business/personal, so suggest at evidence confidence and let the user decide), `Rentals (Equipment, Vehicles, Locations)` (camera and lighting packages, vans, studio days, location fees), `Contract Labor (Crew, Collaborators)` (payments to crew, editors and other collaborators; payees are people — apply to a named person only from history or user-confirmed merchant rules, never agent inference about who they are), `Insurance (Business & Equipment)` (gear policies, liability, business lines), `Licensing (Music, Footage, Archive)` (stock footage, music sync/master licenses, archive and clearance fees), `Education & Training` (classes, workshops, courses, craft and software training), `Fees (Bank, PayPal, Commissions)` (bank charges, merchant/PayPal fees, platform commissions — use only where the export lists a fee as its own row; never re-create a fee already swallowed by a gross-amount row such as PayPal's, which would double-count). When they are missing from the target sheet's block, include them in the output workbook's dropdown; do not restructure the sheet's block itself. Rule 6's "never invent a category" applies to everything except these seven.
+- **Standing categories**, always part of the allowed list even before the target sheet's block lists them: `Travel – Lodging` (hotels and Airbnbs for overnight work trips away from home; lodging is often mixed business/personal, so suggest at evidence confidence and let the user decide), `Rentals (Equipment, Vehicles, Locations)` (camera and lighting packages, vans, studio days, location fees), `Contract Labor (Crew, Collaborators)` (payments to crew, editors and other collaborators; payees are people — apply to a named person only from history or user-confirmed merchant rules, never agent inference about who they are), `Insurance (Business & Equipment)` (gear policies, liability, business lines), `Licensing (Music, Footage, Archive)` (stock footage, music sync/master licenses, archive and clearance fees), `Education & Training` (classes, workshops, courses, craft and software training), `Fees (Bank, PayPal, Commissions)` (bank charges, merchant/PayPal fees, platform commissions — use only where the export lists a fee as its own row; never re-create a fee already swallowed by a gross-amount row such as PayPal's, which would double-count), `Research & Development / Creative Research` (candidate creative-research purchases per the Creative Research Vendors rule — suggested for confirmation only; standing here so the category is available even when the target sheet's block omits it). When they are missing from the target sheet's block, include them in the output workbook's dropdown; do not restructure the sheet's block itself. Rule 6's "never invent a category" applies to everything except these eight.
 - Take the output column order from the reference sheet's full header row, including columns past E.
 - Print for each sheet: header row, transaction count, date range, and 3 sample rows.
 - A sheet that reads all-empty may be a genuinely empty placeholder (failed paste), not a reader problem. Confirm by unzipping the workbook and counting `<v>` and `<is>` tags in that sheet's XML: zero means the source truly has no data. Write a header-only output sheet for it, continue with the other sheets, and call it out by name in the final report so the user can re-export.
@@ -100,7 +100,7 @@ Track these steps with `todo`.
 
 ### 4. Flag rows
 
-Put every flag that applies in the `Flag` column.
+Record every flag that applies in the row's `REVIEW` text — there is no separate `Flag` column in the output (see "Write the output").
 
 | Flag | Meaning | Category |
 |---|---|---|
@@ -185,26 +185,27 @@ Save `<workbook name> - Phase 1 - categorized.xlsx` beside the original, contain
 1. The reference sheet columns in reference order, minus `Category subtotal` (removed; must not appear): `Date`, `Description`, `Category`. `Category` holds the best match.
 2. `REVIEW`: blank only on clean rows (confidence 80+ and no flag at all). Rows flagged `TRANSFER`/`INCOME` get their flag and Basis there too — their `Category` is blank by design, and the REVIEW text is what shows the blank is deliberate — but carry no shading. Every other flagged or low-confidence row holds flag(s), confidence and a Basis under 12 words, e.g. `MIXED 70: 8x in the year, always Software & Subscriptions`.
 3. All leftover original columns, names and values unchanged, to the right of `REVIEW`.
+4. A hidden `RowID` column as the last column: a unique integer per row, written so Phase 2 can match rows exactly after editing. Mention it in the run report so the user knows not to delete or unhide-and-reorder it; Phase 2 must still cope if their editor strips it.
 
 Sort by date, oldest first. Freeze the header row. Shade `REVIEW` red when confidence is below 50, yellow 50-79. There is no separate REVIEW sheet — flagged rows stay in their source sheet. Add a dropdown to the `Category` column with the allowed list plus `NOT DEDUCTIBLE` and `VARIES`. When category names contain commas, put the values on a hidden `LISTS` sheet and point the dropdown at its range — a comma-joined inline list breaks on commas.
 
 ## Phase 2 — Apply-Review Mode
 
-Triggered when the user returns a corrected workbook (rows pruned, categories edited). The Phase-1 `Confidence`/`Basis` are gone from this file; use `work/txns2.json` as the baseline for what changed. Work on a copy; save as `<workbook name> - Phase 2 - reviewed.xlsx`; run Verification.
+Triggered when the user returns a corrected workbook (rows pruned, categories edited). The Phase-1 `Confidence`/`Basis` are gone from this file; use `work/txns2.json` as the baseline for what changed. Match rows primarily by the hidden `RowID` column; if it is missing, blank or non-unique in the returned file (the editor stripped it), fall back to `(sheet, date, amount, description)` tuple matching and note the fallback in the report. Work on a copy; save as `<workbook name> - Phase 2 - reviewed.xlsx`; run Verification.
 
-**1. Learn what changed (training data).** Diff the returned sheets against the baseline by `(sheet, date, amount, description)`.
-- Deleted rows = the user's vetoes. Save their merchant keys to `references/merchant_rules.csv` as `NOT DEDUCTIBLE`. Skip rows flagged `TRANSFER`/`INCOME`/`DUPLICATE?` (deleting those is routine, not a rule).
+**1. Learn what changed (training data).** Diff the returned sheets against the baseline using the row matching described above (`RowID`, tuple fallback).
+- Deleted rows = the user's vetoes. Save their merchant keys to `references/merchant_rules.csv` as `NOT DEDUCTIBLE`. Skip rows flagged `TRANSFER`/`INCOME`/`DUPLICATE?`/`OUT OF YEAR`/`REFUND` (deleting those is bookkeeping, not a rule — learning from them files false `NOT DEDUCTIBLE` vetoes against good merchants).
 - **Never learn a `NOT DEDUCTIBLE` rule from a Meals row** — meals vetoes need per-item human approval and do not generalize. Meals rows still appear in the "what was removed" count, they just do not become rules.
 - If a merchant keeps some rows and loses others, or the user re-categorized it, do not write `NOT DEDUCTIBLE` for it (it is `VARIES`). A consistent re-category becomes that merchant's category rule.
 - Report what was removed, by prior category and dollar amount.
 
 **2. Reformat every transaction sheet** to: `Date | Description | Category | Amount | PURCHASE SOURCE | REVIEW`, then all other original columns to the right of `REVIEW`. `PURCHASE SOURCE` is a real value column set to `PURCHASE SOURCE: <SHEET>`. Normalize `None`/blank to empty; keep the reference number formats; re-add the Category dropdown; freeze the header.
 
-**3. Collate to `2026 DEDUCTIBLES DETAILS`**: one row per transaction across all sources, same six leading columns (`PURCHASE SOURCE` holds the source sheet name), sorted by date.
+**3. Collate to `<tax year> DEDUCTIBLES DETAILS`**: one row per transaction across all sources, same six leading columns (`PURCHASE SOURCE` holds the source sheet name), sorted by date.
 
 **3b. De-duplicate before summing.** On the date-sorted DETAILS, compare every row pair within 5 days of the same amount whose merchant keys are compatible (equal, share a merchant token, or both in the Amazon marketplace / Google One family). Flag each hit in its `REVIEW` cell with `DUP? see <source> <date> $<amount>` on both rows, and report all pairs to the user. Do **not** delete or blank anything here — these rows are already user-approved, so unlike Phase 1 the agent only surfaces them; the user decides. The duplicate check must run after the collate (step 3) and before the totals (step 4), so a pair charged to two cards is seen at most once and the user is told before any total is trusted. When the user confirms a pair, remove exactly one side — the less-detailed or later row unless told otherwise — in a separate removal pass placed after step 1's rule-learning (learning it first would file the deleted twin as a `NOT DEDUCTIBLE` veto) and before the step 2–4 rebuild; Verification then compares source counts and totals minus those confirmed removals.
 
-**4. Build `2026 DEDUCTIBLES SUMMARY`**: `Category | Total | Count` for every allowed category, a bold `TOTAL DEDUCTIBLE` row (only rows with a Category), and a trailing `(no category — transfers, refunds, undecided)` row so the total reconciles to DETAILS.
+**4. Build `<tax year> DEDUCTIBLES SUMMARY`**: `Category | Total | Count` for every allowed category, a bold `TOTAL DEDUCTIBLE` row summing **only rows whose Category is an allowed category** — `NOT DEDUCTIBLE` and `VARIES` never count toward it — plus separate `NOT DEDUCTIBLE` and `VARIES` rows, and a trailing `(no category — transfers, refunds, undecided)` row. Every DETAILS row lands in exactly one SUMMARY bucket so the totals reconcile.
 
 ## Pitfalls
 
@@ -231,12 +232,14 @@ Reopen the saved file with a script and confirm each item:
 - [ ] Each sheet has the same number of transactions as its source minus the rows removed by standing deletion exceptions (report the removed counts).
 - [ ] Each sheet's amount total matches its source after the sign rule. Compare amounts as normalized numeric strings (`f"{float(v):.2f}"`) — exports store the same money as text in one place and float elsewhere, which breaks naive equality.
 - [ ] Every original column and value is present.
-- [ ] Every Category is blank or an exact match to the allowed list.
+- [ ] Every Category is blank, an exact match to the allowed list, or `NOT DEDUCTIBLE`/`VARIES` (valid user markings that never count toward TOTAL DEDUCTIBLE).
 - [ ] No transaction sheet contains a `Category subtotal` column.
-- [ ] Every row with a blank Category has `REVIEW` text or a `User: not deductible` mark.
+- [ ] Every row with a blank Category has `REVIEW` text, or the user set its Category to `NOT DEDUCTIBLE`.
 - [ ] Every row with any flag (including `TRANSFER`/`INCOME`) or confidence below 80 has `REVIEW` text; only clean rows (no flags, 80+) have it blank.
 - [ ] Date cells are real dates whose `number_format` matches the reference Date column, and amount cells carry the reference's `$` currency format.
 - [ ] (Phase 2) The duplicate scan ran on date-sorted DETAILS before SUMMARY was built; every pair is flagged in both rows' `REVIEW` and was reported to the user; totals are unchanged by flagging.
+- [ ] (Phase 2) TOTAL DEDUCTIBLE sums only allowed-category rows; `NOT DEDUCTIBLE`, `VARIES` and `(no category)` rows are present and every DETAILS row falls into exactly one bucket, so totals reconcile to DETAILS.
+- [ ] (Phase 2) Row matching used the hidden `RowID` when intact (unique, non-blank) or fell back to tuple matching and said so.
 - [ ] The input workbook is unchanged.
 
 Fix any failure and check again. If something cannot be fixed, report it plainly.
