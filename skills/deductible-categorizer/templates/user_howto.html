@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Use the Deductible Categorizer</title>
+<style>
+  body {
+    font-family: var(--app-font, -apple-system, system-ui, sans-serif);
+    color: var(--foreground);
+    background: transparent;
+    margin: 0;
+    line-height: 1.6;
+    padding: 28px 32px 48px;
+  }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted-foreground); margin: 0 0 28px; font-size: 0.95rem; }
+  h2 {
+    font-size: 1.05rem; margin: 34px 0 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%; flex: 0 0 26px;
+    background: var(--accent); color: var(--card); font-size: 0.85rem; font-weight: 700;
+  }
+  .who { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+         color: var(--muted-foreground); border: 1px solid var(--border);
+         border-radius: 999px; padding: 2px 10px; margin-left: 4px; }
+  ol { margin: 0; padding-left: 22px; }
+  li { margin: 0 0 10px; }
+  code, .path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85em; background: var(--card);
+    border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px;
+    word-break: break-all;
+  }
+  .card {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 18px; margin: 14px 0; background: color-mix(in srgb, var(--card) 55%, transparent);
+  }
+  .tip { border-left: 3px solid var(--accent); }
+  .warn { border-left: 3px solid #e2a33c; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted-foreground); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: baseline; }
+  .red { background: #e05252; } .yellow { background: #e2c34c; } .green { background: #4caf7d; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0 6px; font-size: 0.85rem; }
+  .flow span.step { border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; background: var(--card); }
+  .flow span.arr { color: var(--muted-foreground); }
+  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border);
+           color: var(--muted-foreground); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<h1>The Deductible Categorizer</h1>
+<p class="subtitle">A plain-English guide to turning messy bank exports into a tax-ready deductions workbook — in two passes, with you reviewing in between.<br>
+<strong>This workflow prioritizes privacy:</strong> your transactions are never revealed, while the agent can anonymously search for vendors, merchants and products for optimal deductible identification.</p>
+
+<div class="flow">
+  <span class="step">You: send workbook</span><span class="arr">&rarr;</span>
+  <span class="step">Agent: Phase 1 file</span><span class="arr">&rarr;</span>
+  <span class="step">You: edit &amp; prune</span><span class="arr">&rarr;</span>
+  <span class="step">Agent: Phase 2 file</span><span class="arr">&rarr;</span>
+  <span class="step">Accountant</span>
+</div>
+
+<h2><span class="badge">0</span> Before you start — get your files ready</h2>
+<ol>
+  <li>Download this year's exports from every source: bank, credit cards, PayPal, Amazon, Apple Card… anything you paid from.</li>
+  <li>Put them all in <strong>one Excel workbook</strong> — one sheet per source. (If you only have CSVs, that's fine: send one CSV per sheet and say which is which.)</li>
+  <li>Make sure the workbook also contains <strong>last year's DEDUCTIBLES sheet</strong> (e.g. <code>2025 DEDUCTIBLES</code>). That's the agent's textbook — it learns your categories from it.</li>
+</ol>
+<div class="card tip">Your original file is never touched. The agent always works on a copy and saves new files beside it.</div>
+
+<h2><span class="badge">1</span> Phase 1 — the agent categorizes</h2>
+<p><span class="who">You</span></p>
+<ol>
+  <li>Copy the workbook's full path: select the file in Finder, press <code>Cmd + Option + C</code>.</li>
+  <li>Message the agent something like:<br>
+    <em>"Run mode. Tax year 2026. Workbook: /Users/you/Downloads/TAXES/2026/my workbook.xlsx"</em><br>
+    Optionally add <code>Web lookup: on</code> if you want it to look up merchants it has never seen (only cleaned business names are searched — never amounts, dates, or people's names).</li>
+  <li>Tell the agent roughly where you're located (e.g. your metro area). Merchant names on bank statements are cryptic, and knowing where you shop helps the agent recognize local and regional vendors and pick the right meaning from anonymous search results. Your location is only context for the agent — it is never part of any search.</li>
+  <li>The agent will show you its column mapping ("this column is the date, this is the amount, expenses are negative") — <strong>check it once and confirm</strong>. This is the only question it asks.</li>
+</ol>
+<p><span class="who">Agent</span> — reads every sheet, matches merchants against last year's history, and writes <code>… - Phase 1 - categorized.xlsx</code>: one sheet per source, sorted, with a suggested <strong>Category</strong> and a <strong>REVIEW</strong> note on anything uncertain. Transfers, income, refunds and duplicates get flagged, never deleted.</p>
+
+<h2><span class="badge">2</span> In between — your review (the important part)</h2>
+<p><span class="who">You</span> Open the Phase 1 file and skim. The color tells you where to look:</p>
+<table>
+  <tr><th>Cell color in REVIEW</th><th>Meaning</th><th>What to do</th></tr>
+  <tr><td><span class="dot red"></span>Red</td><td>Low confidence — agent guessed little</td><td>Always check these</td></tr>
+  <tr><td><span class="dot yellow"></span>Yellow</td><td>Medium confidence</td><td>Skim; fix what's wrong</td></tr>
+  <tr><td><span class="dot green"></span>No color</td><td>Confident, no flags</td><td>Usually safe to trust</td></tr>
+</table>
+<ul style="padding-left:22px; margin-top:4px">
+  <li>Fix wrong categories by just typing over them (there's a dropdown — pick from it).</li>
+  <li>Saw something personal, like groceries? Set it to <code>NOT DEDUCTIBLE</code> or delete the row.</li>
+  <li>Deleted rows aren't lost data — they teach the system. Next year it won't suggest them again.</li>
+  <li>Save the file when done. You don't need to reformat anything.</li>
+</ul>
+
+<h2><span class="badge">3</span> Phase 2 — the agent finalizes</h2>
+<p><span class="who">You</span> Send the edited file back and say you're done reviewing. That's it.</p>
+<p><span class="who">Agent</span> then:</p>
+<ol>
+  <li>Compares your edits against what it wrote, and <strong>learns your rules</strong> (merchants you vetoed, categories you corrected).</li>
+  <li>Collates every row from every source into one <code>DETAILS</code> sheet.</li>
+  <li>Scans for duplicates — same purchase paid on two cards, a PayPal charge and its card twin. It <strong>flags pairs and asks you</strong>; it never deletes on its own.</li>
+  <li>Builds the <code>SUMMARY</code> sheet: total and count per category, plus one big <code>TOTAL DEDUCTIBLE</code>.</li>
+  <li>Saves <code>… - Phase 2 - reviewed.xlsx</code> — the file you hand to your accountant.</li>
+</ol>
+
+<div class="card warn"><strong>What it deliberately won't do:</strong> decide what's tax-deductible in a legal sense (equipment write-offs, meal limits, home-studio percentages are your accountant's call), delete anything without confirmation in Phase 2, or send your transaction data anywhere. Suggestions come from evidence, and when there's none, it says so with a low score instead of guessing big.</div>
+
+<h2>Quick reference</h2>
+<table>
+  <tr><th>You say</th><th>What happens</th></tr>
+  <tr><td><em>"Run mode" + workbook path + year</em></td><td>Phase 1: categorized draft for your review</td></tr>
+  <tr><td><em>Return the edited file</em></td><td>Phase 2: learns from edits, dedupes, totals</td></tr>
+  <tr><td><em>"Web lookup: on"</em></td><td>Lets it search unfamiliar merchant names (off by default)</td></tr>
+</table>
+
+<footer>The more you correct in year one, the smarter year two is — every veto and re-category is saved as a rule. Questions about a weird row? Just ask the agent about it; it remembers the run.</footer>
+
+</body>
+</html>

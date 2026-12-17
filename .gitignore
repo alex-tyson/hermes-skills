@@ -1,0 +1,6 @@
+# NEVER commit the learned rules file — it is real transaction history
+merchant_rules.csv
+# noise
+.DS_Store
+work/
+*.xlsx
