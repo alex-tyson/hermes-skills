@@ -57,7 +57,7 @@
 
 <h1>The Deductible Categorizer</h1>
 <p class="subtitle">A plain-English guide to turning messy bank exports into a tax-ready deductions workbook — in two passes, with you reviewing in between.<br>
-<strong>This workflow prioritizes privacy:</strong> your transactions are never revealed, while the agent can anonymously search for vendors, merchants and products for optimal deductible identification.</p>
+<strong>This workflow prioritizes privacy:</strong> the skill itself sends your transaction data nowhere, and searches for vendors, merchants and products using only cleaned business names. One honest caveat: if the agent runs on a cloud-hosted model, your workbook text passes through that model's provider like any other chat — run a local model to keep everything on your machine.</p>
 
 <div class="flow">
   <span class="step">You: send workbook</span><span class="arr">&rarr;</span>
@@ -82,7 +82,7 @@
   <li>Message the agent something like:<br>
     <em>"Run mode. Tax year 2026. Workbook: /Users/you/Downloads/TAXES/2026/my workbook.xlsx"</em><br>
     Optionally add <code>Web lookup: on</code> if you want it to look up merchants it has never seen (only cleaned business names are searched — never amounts, dates, or people's names).</li>
-  <li>Tell the agent roughly where you're located (e.g. your metro area). Merchant names on bank statements are cryptic, and knowing where you shop helps the agent recognize local and regional vendors and pick the right meaning from anonymous search results. Your location is only context for the agent — it is never part of any search.</li>
+  <li>Tell the agent roughly where you're located (e.g. your metro area). Merchant names on bank statements are cryptic, and knowing where you shop helps the agent recognize local and regional vendors and pick the right meaning from search results. Your location is only context for the agent — it is never part of any search.</li>
   <li>The agent will show you its column mapping ("this column is the date, this is the amount, expenses are negative") — <strong>check it once and confirm</strong>. This is the only question it asks.</li>
 </ol>
 <p><span class="who">Agent</span> — reads every sheet, matches merchants against last year's history, and writes <code>… - Phase 1 - categorized.xlsx</code>: one sheet per source, sorted, with a suggested <strong>Category</strong> and a <strong>REVIEW</strong> note on anything uncertain. Transfers, income, refunds and duplicates get flagged, never deleted.</p>
@@ -113,7 +113,7 @@
   <li>Saves <code>… - Phase 2 - reviewed.xlsx</code> — the file you hand to your accountant.</li>
 </ol>
 
-<div class="card warn"><strong>What it deliberately won't do:</strong> decide what's tax-deductible in a legal sense (equipment write-offs, meal limits, home-studio percentages are your accountant's call), delete anything without confirmation in Phase 2, or send your transaction data anywhere. Suggestions come from evidence, and when there's none, it says so with a low score instead of guessing big.</div>
+<div class="card warn"><strong>What it deliberately won't do:</strong> decide what's tax-deductible in a legal sense (equipment write-offs, meal limits, home-studio percentages are your accountant's call), delete anything without confirmation in Phase 2, or itself send your transaction data anywhere. (A cloud-hosted model provider still processes your workbook text like any chat — use a local model for fully local processing.) Suggestions come from evidence, and when there's none, it says so with a low score instead of guessing big.</div>
 
 <h2>Quick reference</h2>
 <table>

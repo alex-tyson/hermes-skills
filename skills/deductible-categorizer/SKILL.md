@@ -1,7 +1,7 @@
 ---
 name: deductible-categorizer
 description: Categorize yearly expenses from last year's deductions
-version: 1.15.0
+version: 1.16.0
 platforms: [macos, linux]
 metadata:
   hermes:
@@ -11,7 +11,7 @@ metadata:
 
 # Deductible Categorizer
 
-Turn raw bank, card and PayPal exports into sheets that match last year's deductibles sheet, with a suggested category and an evidence-based confidence score on every expense. The user is a freelance filmmaker and editor (1099, California). They review the suggestions and assemble the final sheet themselves.
+Turn raw bank, card and PayPal exports into sheets that match last year's deductibles sheet, with a suggested category and an evidence-based confidence score on every expense. The user is a 1099 freelancer doing project-based creative work (film and video editing). They review the suggestions and assemble the final sheet themselves.
 
 ## User Overview (print this at the start of a Run, before any tool calls)
 
@@ -26,8 +26,6 @@ Turn raw bank, card and PayPal exports into sheets that match last year's deduct
 **Phase 2 — finalize.** You edit that file: fix categories, delete non-deductible rows, then return it. The agent reports what you pruned (and files it as learned rules, except meals vetoes), reorders columns, collates everything into `2026 DEDUCTIBLES DETAILS`, scans it for duplicates (flags, never auto-deletes), and computes `2026 DEDUCTIBLES SUMMARY` totals. Output: `<name> - Phase 2 - reviewed.xlsx`.
 
 **User guide.** When the user asks how the workflow works or wants a how-to to share, start from `templates/user_howto.html` — a finished layman's guide (self-contained HTML using the app theme vars). Copy it beside the workbook as `HOW-TO - Deductible Categorizer.html`, open it in the preview pane, and update year examples if they drift.
-
-**Publishing.** This skill is published as the GitHub tap `alex-tyson/hermes-skills` — others install with `hermes skills tap add alex-tyson/hermes-skills` then `hermes skills install deductible-categorizer`. After rule changes, bump `version` and re-publish (procedure in the `hermes-skill-publishing` skill). `references/merchant_rules.csv` is private learned data and must never be published.
 
 ## When to Use
 
@@ -74,7 +72,7 @@ Track these steps with `todo`.
 - Find the real header row of each sheet. Exports may have account details or blank lines above it — or the header may sit mid-sheet or at the very bottom (pasted-without-header exports), or be absent.
 - Never trust `max_row` for transaction counts: a constant column (e.g. a pasted source tag) can be filled down thousands of blank rows. Count real transactions as rows whose date cell is an actual date, and take headers by matching header-like text wherever it sits.
 - Deductibles sheets open with a **summary block**: one row per category with no date, then a blank dark divider row. Transactions start below the divider. Take the allowed category list from this block in the target sheet, and exclude the block from the history.
-- **Standing categories (user-approved 2026-12-17; expanded 2026-12-16)**, always part of the allowed list even before the target sheet's block lists them: `Travel – Lodging` (hotels and Airbnbs for overnight work trips away from home; the user often manually re-marks some as PERSONAL, so suggest at evidence confidence and let them edit), `Rentals (Equipment, Vehicles, Locations)` (camera and lighting packages, vans, studio days, location fees), `Contract Labor (Crew, Collaborators)` (payments to crew, editors and other collaborators; payees are people — apply to a named person only from history or user-confirmed merchant rules, never agent inference about who they are), `Insurance (Business & Equipment)` (gear policies, liability, business lines), `Licensing (Music, Footage, Archive)` (stock footage, music sync/master licenses, archive and clearance fees), `Education & Training` (classes, workshops, courses, craft and software training), `Fees (Bank, PayPal, Commissions)` (bank charges, merchant/PayPal fees, platform commissions — use only where the export lists a fee as its own row; never re-create a fee already swallowed by a gross-amount row such as PayPal's, which would double-count). When they are missing from the target sheet's block, include them in the output workbook's dropdown; do not restructure the sheet's block itself. Rule 6's "never invent a category" applies to everything except these seven.
+- **Standing categories**, always part of the allowed list even before the target sheet's block lists them: `Travel – Lodging` (hotels and Airbnbs for overnight work trips away from home; lodging is often mixed business/personal, so suggest at evidence confidence and let the user decide), `Rentals (Equipment, Vehicles, Locations)` (camera and lighting packages, vans, studio days, location fees), `Contract Labor (Crew, Collaborators)` (payments to crew, editors and other collaborators; payees are people — apply to a named person only from history or user-confirmed merchant rules, never agent inference about who they are), `Insurance (Business & Equipment)` (gear policies, liability, business lines), `Licensing (Music, Footage, Archive)` (stock footage, music sync/master licenses, archive and clearance fees), `Education & Training` (classes, workshops, courses, craft and software training), `Fees (Bank, PayPal, Commissions)` (bank charges, merchant/PayPal fees, platform commissions — use only where the export lists a fee as its own row; never re-create a fee already swallowed by a gross-amount row such as PayPal's, which would double-count). When they are missing from the target sheet's block, include them in the output workbook's dropdown; do not restructure the sheet's block itself. Rule 6's "never invent a category" applies to everything except these seven.
 - Take the output column order from the reference sheet's full header row, including columns past E.
 - Print for each sheet: header row, transaction count, date range, and 3 sample rows.
 - A sheet that reads all-empty may be a genuinely empty placeholder (failed paste), not a reader problem. Confirm by unzipping the workbook and counting `<v>` and `<is>` tags in that sheet's XML: zero means the source truly has no data. Write a header-only output sheet for it, continue with the other sheets, and call it out by name in the final report so the user can re-export.
@@ -93,7 +91,7 @@ Track these steps with `todo`.
 ### 3. Build the history
 
 - Normalize each description to a merchant key: uppercase; remove card prefixes (`SQ *`, `TST*`, `PAYPAL *`), store numbers, phone numbers, order IDs, cities and states. Keep words that tell services apart, such as `UBER` and `UBER EATS`.
-- Keep a small explicit alias table mapping post-normalization keys that differ only by a note suffix, apostrophe, or spacing to their history key (e.g. `X (MEMO TEXT)` → `X`, `JOHNNYS` → `JOHNNY S`, `LADOT PARKING CITY` → `LADOT METER PARKING`). Without aliases, high-confidence history matches silently score as unknown merchants.
+- Keep a small explicit alias table mapping post-normalization keys that differ only by a note suffix, apostrophe, or spacing to their history key (e.g. `X (MEMO TEXT)` → `X`, `SMITHS` → `SMITH S`, `CITY PARKING APP` → `MUNICIPAL METER PARKING`). Without aliases, high-confidence history matches silently score as unknown merchants.
 - From the reference sheet, count categories per merchant key and save to `work/history.csv`.
 - If a reference category is not in the allowed list, map it only when it is an obvious spelling variant. Report all others.
 - **Backtest:** hide 20% of reference rows, predict them from the remaining 80%, repeat for 5 folds, and record accuracy for each score in the table below. If a score's measured accuracy is lower than the score, use the measured accuracy instead.
@@ -114,7 +112,7 @@ Put every flag that applies in the `Flag` column.
 | `PERSONAL?` | Looks like personal spending and fits no category | Blank |
 | `MIXED` | Merchant that sells both business and personal items, e.g. Amazon, Apple, Target, gas, ticket or venue sellers. Not for food-only merchants: restaurants, cafes and other food vendors are never `MIXED` — categorize them as Meals at normal evidence confidence | Fill as normal |
 
-Flag rows; never delete them. **Standing deletion exceptions** (user instruction, 2026-12-16): rows whose description contains `<your-junk-merchant>` are deleted from every transaction output — they are confirmed junk charges the user does not want carried. Count deleted rows per sheet and report the counts in the Final Report; this is the only deletion permitted.
+Flag rows; never delete them. **Standing deletion exceptions** (user instruction): rows whose description contains `<your-junk-merchant>` are deleted from every transaction output — they are confirmed junk charges the user does not want carried. Count deleted rows per sheet and report the counts in the Final Report; this is the only deletion permitted.
 
 ### 5. Categorize
 
@@ -131,15 +129,15 @@ Apply the first source that matches:
 
 Then cap the score: `MIXED` at 70, `PERSONAL?` at 60, `DUPLICATE?` at 50.
 
-#### Creative Research Vendors (standing rule, user-approved 2026-12-16)
+#### Creative Research Vendors (standing rule)
 
-The user is a working filmmaker; these purchases are deductible research. Suggest `Research & Development / Creative Research` for them — never flag them `PERSONAL?`:
+The user does project-based creative work; purchases at these vendors are *candidates* for `Research & Development / Creative Research`. Deductibility depends on a specific work purpose that only the user can supply — suggest the category **for confirmation** (rows keep their evidence score and land in REVIEW), never state or imply that a purchase is deductible, and do not decide business-vs-personal yourself:
 
-- **Movies:** AMC, Alamo Drafthouse, Laemmle, American Cinematheque, Letterboxd
+- **Movies:** AMC, Alamo Drafthouse, independent and repertory cinemas, Letterboxd
 - **Streaming and rentals:** Criterion Channel, MUBI, Netflix, Apple TV, Prime Video rentals
 - **Music:** Spotify, Bandcamp, Amoeba, record shops, Apple Music
 - **Concerts and performance:** Ticketmaster, AXS, Dice, Eventbrite, small venues
-- **Museums and exhibitions:** LACMA, The Broad, galleries, museum shops
+- **Museums and exhibitions:** art museums, galleries, museum shops
 - **Books and print:** bookshops, AbeBooks, zines, magazine and newspaper subscriptions
 - **Archives and source material:** old maps, postcards, photos, VHS tapes, Newspapers.com
 - **Site visits:** historic sites, small-town museums, state and national park fees, tours
@@ -160,7 +158,7 @@ For merchants not in the history:
 4. Save each batch to `work/judgments.json` before starting the next, in this form:
 
 ```json
-{"merchant": "B&H PHOTO", "category": "Equipment (Capitalize or Expense)", "runner_up": "Office & Studio Supplies", "confidence": 60, "basis": "Camera retailer; not in 2025 history"}
+{"merchant": "B&H PHOTO", "category": "Equipment (Capitalize or Expense)", "runner_up": "Office & Studio Supplies", "confidence": 60, "basis": "Camera retailer; not in prior-year history"}
 ```
 
 #### Merchant Lookup (only when `Web lookup: on`)
@@ -185,7 +183,7 @@ Save `<workbook name> - Phase 1 - categorized.xlsx` beside the original, contain
 **One sheet per transaction source**, same sheet names, with columns in this order:
 
 1. The reference sheet columns in reference order, minus `Category subtotal` (removed; must not appear): `Date`, `Description`, `Category`. `Category` holds the best match.
-2. `REVIEW`: blank only on clean rows (confidence 80+ and no flag at all). Rows flagged `TRANSFER`/`INCOME` get their flag and Basis there too — their `Category` is blank by design, and the REVIEW text is what shows the blank is deliberate — but carry no shading. Every other flagged or low-confidence row holds flag(s), confidence and a Basis under 12 words, e.g. `MIXED 70: 31x in 2025, always Software & Subscriptions`.
+2. `REVIEW`: blank only on clean rows (confidence 80+ and no flag at all). Rows flagged `TRANSFER`/`INCOME` get their flag and Basis there too — their `Category` is blank by design, and the REVIEW text is what shows the blank is deliberate — but carry no shading. Every other flagged or low-confidence row holds flag(s), confidence and a Basis under 12 words, e.g. `MIXED 70: 8x in the year, always Software & Subscriptions`.
 3. All leftover original columns, names and values unchanged, to the right of `REVIEW`.
 
 Sort by date, oldest first. Freeze the header row. Shade `REVIEW` red when confidence is below 50, yellow 50-79. There is no separate REVIEW sheet — flagged rows stay in their source sheet. Add a dropdown to the `Category` column with the allowed list plus `NOT DEDUCTIBLE` and `VARIES`. When category names contain commas, put the values on a hidden `LISTS` sheet and point the dropdown at its range — a comma-joined inline list breaks on commas.

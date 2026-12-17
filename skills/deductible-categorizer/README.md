@@ -7,11 +7,16 @@ suggested categories with evidence-based confidence scores, a REVIEW column
 for anything uncertain, learned rules from your corrections, duplicate
 scanning, and final DETAILS + SUMMARY sheets. macOS/Linux.
 
-## Privacy by design
-Transaction data never leaves your machine. The only optional network use
-is an anonymous merchant-name search you explicitly enable
-(`Web lookup: on`) — cleaned business names only, never amounts, dates,
-locations, people's or clients' names.
+## Privacy
+The skill itself never sends your transaction data anywhere. Its only
+possible network use is an optional merchant-name lookup you explicitly
+enable (`Web lookup: on`) — cleaned business names only, never amounts,
+dates, locations, people's or clients' names; such searches are not
+anonymous (the search provider sees the query). And one thing the skill
+can't control for you: if your agent runs on a cloud-hosted model, your
+workbook text passes through that model's provider as with any chat —
+a local model keeps processing fully on your machine. Learned rules from
+your reviews stay in your local skill folder and are never published.
 
 ## Install: run in terminal
 ```

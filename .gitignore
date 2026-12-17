@@ -4,3 +4,16 @@ merchant_rules.csv
 .DS_Store
 work/
 *.xlsx
+# every plausible personal-data container — only .example files may ship
+*.csv
+*.xls
+*.xlsb
+*.numbers
+*.qif
+*.ofx
+*.pdf
+*.json
+.env
+.env.*
+*.key
+*.pem
