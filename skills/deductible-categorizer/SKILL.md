@@ -1,7 +1,7 @@
 ---
 name: deductible-categorizer
 description: Categorize yearly expenses from last year's deductions
-version: 1.14.1
+version: 1.15.0
 platforms: [macos, linux]
 metadata:
   hermes:
@@ -26,6 +26,8 @@ Turn raw bank, card and PayPal exports into sheets that match last year's deduct
 **Phase 2 — finalize.** You edit that file: fix categories, delete non-deductible rows, then return it. The agent reports what you pruned (and files it as learned rules, except meals vetoes), reorders columns, collates everything into `2026 DEDUCTIBLES DETAILS`, scans it for duplicates (flags, never auto-deletes), and computes `2026 DEDUCTIBLES SUMMARY` totals. Output: `<name> - Phase 2 - reviewed.xlsx`.
 
 **User guide.** When the user asks how the workflow works or wants a how-to to share, start from `templates/user_howto.html` — a finished layman's guide (self-contained HTML using the app theme vars). Copy it beside the workbook as `HOW-TO - Deductible Categorizer.html`, open it in the preview pane, and update year examples if they drift.
+
+**Publishing.** This skill is published as the GitHub tap `alex-tyson/hermes-skills` — others install with `hermes skills tap add alex-tyson/hermes-skills` then `hermes skills install deductible-categorizer`. After rule changes, bump `version` and re-publish (procedure in the `hermes-skill-publishing` skill). `references/merchant_rules.csv` is private learned data and must never be published.
 
 ## When to Use
 
@@ -72,7 +74,7 @@ Track these steps with `todo`.
 - Find the real header row of each sheet. Exports may have account details or blank lines above it — or the header may sit mid-sheet or at the very bottom (pasted-without-header exports), or be absent.
 - Never trust `max_row` for transaction counts: a constant column (e.g. a pasted source tag) can be filled down thousands of blank rows. Count real transactions as rows whose date cell is an actual date, and take headers by matching header-like text wherever it sits.
 - Deductibles sheets open with a **summary block**: one row per category with no date, then a blank dark divider row. Transactions start below the divider. Take the allowed category list from this block in the target sheet, and exclude the block from the history.
-- **Standing categories (user-approved 2026-12-17)**, always part of the allowed list even before the target sheet's block lists them: `Travel – Lodging` (hotels and Airbnbs for overnight work trips away from home; the user often manually re-marks some as PERSONAL, so suggest at evidence confidence and let them edit) and `Rentals (Equipment, Vehicles, Locations)` (camera and lighting packages, vans, studio days, location fees). When they are missing from the target sheet's block, include them in the output workbook's dropdown; do not restructure the sheet's block itself. Rule 6's "never invent a category" applies to everything except these two.
+- **Standing categories (user-approved 2026-12-17; expanded 2026-12-16)**, always part of the allowed list even before the target sheet's block lists them: `Travel – Lodging` (hotels and Airbnbs for overnight work trips away from home; the user often manually re-marks some as PERSONAL, so suggest at evidence confidence and let them edit), `Rentals (Equipment, Vehicles, Locations)` (camera and lighting packages, vans, studio days, location fees), `Contract Labor (Crew, Collaborators)` (payments to crew, editors and other collaborators; payees are people — apply to a named person only from history or user-confirmed merchant rules, never agent inference about who they are), `Insurance (Business & Equipment)` (gear policies, liability, business lines), `Licensing (Music, Footage, Archive)` (stock footage, music sync/master licenses, archive and clearance fees), `Education & Training` (classes, workshops, courses, craft and software training), `Fees (Bank, PayPal, Commissions)` (bank charges, merchant/PayPal fees, platform commissions — use only where the export lists a fee as its own row; never re-create a fee already swallowed by a gross-amount row such as PayPal's, which would double-count). When they are missing from the target sheet's block, include them in the output workbook's dropdown; do not restructure the sheet's block itself. Rule 6's "never invent a category" applies to everything except these seven.
 - Take the output column order from the reference sheet's full header row, including columns past E.
 - Print for each sheet: header row, transaction count, date range, and 3 sample rows.
 - A sheet that reads all-empty may be a genuinely empty placeholder (failed paste), not a reader problem. Confirm by unzipping the workbook and counting `<v>` and `<is>` tags in that sheet's XML: zero means the source truly has no data. Write a header-only output sheet for it, continue with the other sheets, and call it out by name in the final report so the user can re-export.
