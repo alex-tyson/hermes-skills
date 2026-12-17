@@ -1,7 +1,7 @@
 ---
 name: deductible-categorizer
 description: Categorize yearly expenses from last year's deductions
-version: 1.14.0
+version: 1.14.1
 platforms: [macos, linux]
 metadata:
   hermes:
