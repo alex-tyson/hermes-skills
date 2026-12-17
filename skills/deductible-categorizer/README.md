@@ -35,5 +35,5 @@ Ask the agent to open `templates/user_howto.html` for a plain-English guide.
 - The skill never decides tax treatment; totals go to your accountant.
 
 ---
-
-📖 **Full how-to guide (web version):** [Deductible Categorizer — plain-English guide](https://alex-tyson.github.io/hermes-skills/skills/deductible-categorizer/templates/user_howto.html)
+## Full how-to Guide
+📖 **(web version):** [Deductible Categorizer — plain-English guide](https://alex-tyson.github.io/hermes-skills/skills/deductible-categorizer/templates/user_howto.html)
